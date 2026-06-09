@@ -152,7 +152,7 @@ export default function CandidateDetail() {
     stageOrder.indexOf(candidate.currentStage) < stageOrder.length - 1
 
   const canRollback =
-    candidate.flowStatus === '进行中' &&
+    (candidate.flowStatus === '进行中' || candidate.flowStatus === '已录用') &&
     stageOrder.indexOf(candidate.currentStage) > 0
 
   return (
@@ -207,13 +207,13 @@ export default function CandidateDetail() {
                 回退
               </button>
             )}
-            {candidate.flowStatus === '进行中' && (
+            {(candidate.flowStatus === '进行中' || candidate.flowStatus === '已录用') && (
               <button
                 onClick={() => setRejectModalOpen(true)}
                 className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
               >
                 <Ban className="h-4 w-4" />
-                淘汰
+                {candidate.flowStatus === '已录用' ? '撤回录用' : '淘汰'}
               </button>
             )}
           </div>

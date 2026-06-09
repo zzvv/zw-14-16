@@ -114,18 +114,24 @@ router.post('/:id/rollback', async (req, res) => {
   try {
     const candidate = await Candidate.findById(req.params.id);
     if (!candidate) return res.status(404).json({ success: false, message: '候选人不存在' });
-    if (candidate.flowStatus !== '进行中') return res.status(400).json({ success: false, message: '当前流程已结束' });
+    if (candidate.flowStatus !== '进行中' && candidate.flowStatus !== '已录用')
+      return res.status(400).json({ success: false, message: '当前流程已结束' });
 
     const currentIdx = STAGES.indexOf(candidate.currentStage);
     if (currentIdx <= 0) {
       return res.status(400).json({ success: false, message: '已处于初始阶段' });
     }
 
+    const wasOnboard = candidate.currentStage === '入职';
     candidate.flowHistory.pop();
     const prevIdx = currentIdx - 1;
     candidate.flowHistory[prevIdx].status = '待处理';
     candidate.flowHistory[prevIdx].completedAt = undefined;
     candidate.currentStage = STAGES[prevIdx];
+
+    if (wasOnboard) {
+      candidate.flowStatus = '进行中';
+    }
 
     await candidate.save();
     res.json({ success: true, data: candidate });

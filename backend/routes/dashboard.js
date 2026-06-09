@@ -24,9 +24,11 @@ router.get('/stats', async (req, res) => {
     const funnelKeys = ['resumeScreen', 'phoneScreen', 'firstInterview', 'secondInterview', 'hrInterview', 'approval', 'offer', 'onboard'];
     const funnelStats = {};
     for (let i = 0; i < funnelStages.length; i++) {
+      const stage = funnelStages[i];
+      const isOnboard = stage === '入职';
       funnelStats[funnelKeys[i]] = await Candidate.countDocuments({
-        currentStage: funnelStages[i],
-        flowStatus: '进行中'
+        currentStage: stage,
+        flowStatus: isOnboard ? '已录用' : '进行中'
       });
     }
 
@@ -65,7 +67,11 @@ router.get('/funnel', async (req, res) => {
     const stages = ['简历筛选', '电话初筛', '一面', '二面', 'HR面', '录用审批', '发Offer', '入职'];
     const data = [];
     for (const stage of stages) {
-      const count = await Candidate.countDocuments({ currentStage: stage, flowStatus: '进行中' });
+      const isOnboard = stage === '入职';
+      const count = await Candidate.countDocuments({
+        currentStage: stage,
+        flowStatus: isOnboard ? '已录用' : '进行中'
+      });
       const passed = await Candidate.countDocuments({ 'flowHistory.stage': stage, 'flowHistory.status': '通过' });
       const rejected = await Candidate.countDocuments({ 'flowHistory.stage': stage, 'flowHistory.status': '淘汰' });
       data.push({ stage, count, passed, rejected });
@@ -81,7 +87,12 @@ router.get('/position-funnel/:positionId', async (req, res) => {
     const stages = ['简历筛选', '电话初筛', '一面', '二面', 'HR面', '录用审批', '发Offer', '入职'];
     const data = [];
     for (const stage of stages) {
-      const count = await Candidate.countDocuments({ positionId: req.params.positionId, currentStage: stage, flowStatus: '进行中' });
+      const isOnboard = stage === '入职';
+      const count = await Candidate.countDocuments({
+        positionId: req.params.positionId,
+        currentStage: stage,
+        flowStatus: isOnboard ? '已录用' : '进行中'
+      });
       const passed = await Candidate.countDocuments({ positionId: req.params.positionId, 'flowHistory.stage': stage, 'flowHistory.status': '通过' });
       const rejected = await Candidate.countDocuments({ positionId: req.params.positionId, 'flowHistory.stage': stage, 'flowHistory.status': '淘汰' });
       data.push({ stage, count, passed, rejected });

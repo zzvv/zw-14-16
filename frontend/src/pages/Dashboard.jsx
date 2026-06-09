@@ -114,9 +114,7 @@ export default function Dashboard() {
     if (!entry || !entry.name) return
     const params = new URLSearchParams()
     params.append('currentStage', entry.name)
-    if (entry.name !== '入职') {
-      params.append('flowStatus', '进行中')
-    }
+    params.append('flowStatus', entry.name === '入职' ? '已录用' : '进行中')
     navigate(`/candidates?${params.toString()}`)
   }
 
