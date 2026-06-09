@@ -20,8 +20,8 @@ router.get('/stats', async (req, res) => {
       status: '待面试'
     });
 
-    const funnelStages = ['简历筛选', '初试', '复试', 'HR面', 'Offer', '入职'];
-    const funnelKeys = ['resumeScreen', 'firstInterview', 'secondInterview', 'hrInterview', 'offer', 'onboard'];
+    const funnelStages = ['简历筛选', '电话初筛', '一面', '二面', 'HR面', '录用审批', '发Offer', '入职'];
+    const funnelKeys = ['resumeScreen', 'phoneScreen', 'firstInterview', 'secondInterview', 'hrInterview', 'approval', 'offer', 'onboard'];
     const funnelStats = {};
     for (let i = 0; i < funnelStages.length; i++) {
       funnelStats[funnelKeys[i]] = await Candidate.countDocuments({

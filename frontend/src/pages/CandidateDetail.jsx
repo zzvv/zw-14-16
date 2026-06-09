@@ -16,10 +16,11 @@ import {
   Banknote,
   Tag,
 } from 'lucide-react'
+import { STAGE_LABELS } from '../constants/stages'
 
 const API_BASE = '/api'
 
-const stageOrder = ['简历筛选', '初试', '复试', 'HR面', 'Offer', '入职']
+const stageOrder = STAGE_LABELS
 
 function formatDate(d) {
   if (!d) return '-'

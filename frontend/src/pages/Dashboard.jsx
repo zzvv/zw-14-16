@@ -25,33 +25,11 @@ import {
   CartesianGrid,
   Cell,
 } from 'recharts'
-
-const stageLabels = [
-  '简历筛选',
-  '初试',
-  '复试',
-  'HR面',
-  'Offer',
-  '入职',
-]
-
-const stageKeys = [
-  'resumeScreen',
-  'firstInterview',
-  'secondInterview',
-  'hrInterview',
-  'offer',
-  'onboard',
-]
-
-const FUNNEL_COLORS = [
-  '#6366f1',
-  '#8b5cf6',
-  '#a855f7',
-  '#d946ef',
-  '#ec4899',
-  '#f43f5e',
-]
+import {
+  STAGE_LABELS,
+  STAGE_KEYS,
+  FUNNEL_COLORS,
+} from '../constants/stages'
 
 const AUTO_REFRESH_OPTIONS = [
   { value: 0, label: '关闭' },
@@ -62,8 +40,8 @@ const AUTO_REFRESH_OPTIONS = [
 
 function buildFunnelData(stats) {
   if (!stats) return []
-  return stageKeys.map((key, i) => ({
-    name: stageLabels[i],
+  return STAGE_KEYS.map((key, i) => ({
+    name: STAGE_LABELS[i],
     value: stats[key] || 0,
     fill: FUNNEL_COLORS[i],
   }))
@@ -136,7 +114,9 @@ export default function Dashboard() {
     if (!entry || !entry.name) return
     const params = new URLSearchParams()
     params.append('currentStage', entry.name)
-    params.append('flowStatus', '进行中')
+    if (entry.name !== '入职') {
+      params.append('flowStatus', '进行中')
+    }
     navigate(`/candidates?${params.toString()}`)
   }
 

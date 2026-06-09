@@ -2,15 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import { ArrowLeft, Plus, X } from 'lucide-react'
-
-const stageOptions = [
-  { value: '', label: '请选择' },
-  { value: '简历筛选', label: '简历筛选' },
-  { value: '初试', label: '初试' },
-  { value: '复试', label: '复试' },
-  { value: 'HR面', label: 'HR面' },
-  { value: 'Offer', label: 'Offer' },
-]
+import { INTERVIEW_STAGE_OPTIONS } from '../constants/stages'
 
 const typeOptions = [
   { value: '', label: '请选择' },
@@ -154,7 +146,7 @@ export default function InterviewForm() {
               value={form.stage}
               onChange={(e) => handleChange('stage', e.target.value)}
             >
-              {stageOptions.map((o) => (
+              {INTERVIEW_STAGE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>

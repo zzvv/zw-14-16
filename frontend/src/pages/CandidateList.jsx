@@ -2,16 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import { Search, Plus, Eye, Filter } from 'lucide-react'
-
-const stageOptions = [
-  { value: '', label: '全部阶段' },
-  { value: '简历筛选', label: '简历筛选' },
-  { value: '初试', label: '初试' },
-  { value: '复试', label: '复试' },
-  { value: 'HR面', label: 'HR面' },
-  { value: 'Offer', label: 'Offer' },
-  { value: '入职', label: '入职' },
-]
+import { STAGE_OPTIONS, STAGE_BADGE } from '../constants/stages'
 
 const flowStatusOptions = [
   { value: '', label: '全部状态' },
@@ -28,15 +19,6 @@ const sourceOptions = [
   { value: '官网', label: '官网' },
   { value: '社招', label: '社招' },
 ]
-
-const stageBadge = {
-  简历筛选: 'bg-gray-100 text-gray-700',
-  初试: 'bg-blue-100 text-blue-700',
-  复试: 'bg-indigo-100 text-indigo-700',
-  HR面: 'bg-purple-100 text-purple-700',
-  Offer: 'bg-amber-100 text-amber-700',
-  入职: 'bg-emerald-100 text-emerald-700',
-}
 
 const flowStatusBadge = {
   进行中: 'bg-emerald-100 text-emerald-700',
@@ -120,7 +102,7 @@ export default function CandidateList() {
               value={filters.currentStage}
               onChange={(e) => handleFilterChange('currentStage', e.target.value)}
             >
-              {stageOptions.map((o) => (
+              {STAGE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
@@ -196,7 +178,7 @@ export default function CandidateList() {
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          stageBadge[c.currentStage] || 'bg-gray-100 text-gray-700'
+                          STAGE_BADGE[c.currentStage] || 'bg-gray-100 text-gray-700'
                         }`}
                       >
                         {c.currentStage || '-'}
