@@ -1,14 +1,19 @@
 const express = require('express');
 const router = express.Router();
+const moment = require('moment');
 const Interview = require('../models/Interview');
 
 router.get('/', async (req, res) => {
   try {
-    const { candidateId, positionId, status, keyword } = req.query;
+    const { candidateId, positionId, status, keyword, upcoming } = req.query;
     const filter = {};
     if (candidateId) filter.candidateId = candidateId;
     if (positionId) filter.positionId = positionId;
     if (status) filter.status = status;
+    if (upcoming === 'true' || upcoming === '1') {
+      filter.scheduledAt = { $gte: new Date(), $lte: moment().add(7, 'days').toDate() };
+      filter.status = '待面试';
+    }
     if (keyword) {
       filter.$or = [
         { candidateName: { $regex: keyword, $options: 'i' } },

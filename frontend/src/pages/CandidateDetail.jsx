@@ -147,11 +147,11 @@ export default function CandidateDetail() {
   }
 
   const canAdvance =
-    candidate.flowStatus === 'active' &&
+    candidate.flowStatus === '进行中' &&
     stageOrder.indexOf(candidate.currentStage) < stageOrder.length - 1
 
   const canRollback =
-    candidate.flowStatus === 'active' &&
+    candidate.flowStatus === '进行中' &&
     stageOrder.indexOf(candidate.currentStage) > 0
 
   return (
@@ -206,7 +206,7 @@ export default function CandidateDetail() {
                 回退
               </button>
             )}
-            {candidate.flowStatus === 'active' && (
+            {candidate.flowStatus === '进行中' && (
               <button
                 onClick={() => setRejectModalOpen(true)}
                 className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
@@ -327,7 +327,7 @@ export default function CandidateDetail() {
                       {item.stage}
                     </p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {formatDate(item.date)} · 操作人：
+                      {formatDate(item.enteredAt)} · 操作人：
                       {item.operator || '-'}
                     </p>
                     {item.rejectReason && (
@@ -401,10 +401,12 @@ export default function CandidateDetail() {
                         ? 'bg-emerald-100 text-emerald-700'
                         : iv.status === '已取消'
                         ? 'bg-gray-100 text-gray-700'
+                        : iv.status === '已改期'
+                        ? 'bg-amber-100 text-amber-700'
                         : 'bg-blue-100 text-blue-700'
                     }`}
                   >
-                    {iv.status || '待进行'}
+                    {iv.status || '待面试'}
                   </span>
                 </div>
                 {Array.isArray(iv.interviewers) &&

@@ -20,9 +20,40 @@ router.get('/stats', async (req, res) => {
       status: '待面试'
     });
 
+    const funnelStages = ['简历筛选', '初试', '复试', 'HR面', 'Offer', '入职'];
+    const funnelKeys = ['resumeScreen', 'firstInterview', 'secondInterview', 'hrInterview', 'offer', 'onboard'];
+    const funnelStats = {};
+    for (let i = 0; i < funnelStages.length; i++) {
+      funnelStats[funnelKeys[i]] = await Candidate.countDocuments({
+        currentStage: funnelStages[i],
+        flowStatus: '进行中'
+      });
+    }
+
+    const sourceEffectData = await Candidate.aggregate([
+      { $match: { source: { $exists: true, $ne: '' } } },
+      { $group: { _id: '$source', count: { $sum: 1 } } },
+      { $sort: { count: -1 } }
+    ]);
+    const sourceEffect = {};
+    sourceEffectData.forEach(item => {
+      sourceEffect[item._id] = item.count;
+    });
+
     res.json({
       success: true,
-      data: { totalPositions, openPositions, totalCandidates, activeCandidates, hiredCount, rejectedCount, talentPoolCount, upcomingInterviews }
+      data: {
+        totalPositions,
+        openPositions,
+        totalCandidates,
+        activeCandidates,
+        hired: hiredCount,
+        rejected: rejectedCount,
+        talentPoolCount,
+        upcomingInterviews,
+        ...funnelStats,
+        sourceEffect
+      }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

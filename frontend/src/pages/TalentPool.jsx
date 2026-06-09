@@ -1,18 +1,21 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import { Search, Filter, Mail, RefreshCw, AlertTriangle, Briefcase, Tag } from 'lucide-react'
 
 const statusOptions = [
   { value: '', label: '全部状态' },
-  { value: 'available', label: '可联系' },
-  { value: 'contacted', label: '已联系' },
-  { value: 'unavailable', label: '暂不可用' },
+  { value: '未联系', label: '未联系' },
+  { value: '已联系', label: '已联系' },
+  { value: '已激活', label: '已激活' },
+  { value: '已入职', label: '已入职' },
 ]
 
 const statusBadge = {
-  available: 'bg-emerald-100 text-emerald-700',
-  contacted: 'bg-blue-100 text-blue-700',
-  unavailable: 'bg-gray-100 text-gray-700',
+  未联系: 'bg-emerald-100 text-emerald-700',
+  已联系: 'bg-blue-100 text-blue-700',
+  已激活: 'bg-indigo-100 text-indigo-700',
+  已入职: 'bg-gray-100 text-gray-700',
 }
 
 function isOlderThanSixMonths(dateStr) {
@@ -32,17 +35,20 @@ function formatDate(d) {
 }
 
 export default function TalentPool() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { talents, loading, fetchTalents } = useRecruit()
 
-  const [filters, setFilters] = useState({
-    skills: '',
-    experienceMin: '',
-    experienceMax: '',
-    salaryMin: '',
-    salaryMax: '',
-    status: '',
-    keyword: '',
+  const getInitialFilters = () => ({
+    skills: searchParams.get('skills') || '',
+    experienceMin: searchParams.get('experienceMin') || '',
+    experienceMax: searchParams.get('experienceMax') || '',
+    salaryMin: searchParams.get('salaryMin') || '',
+    salaryMax: searchParams.get('salaryMax') || '',
+    status: searchParams.get('status') || '',
+    keyword: searchParams.get('keyword') || '',
   })
+
+  const [filters, setFilters] = useState(getInitialFilters)
 
   useEffect(() => {
     fetchTalents(filters)
@@ -52,6 +58,11 @@ export default function TalentPool() {
     const next = { ...filters, [key]: value }
     setFilters(next)
     fetchTalents(next)
+    const params = {}
+    Object.entries(next).forEach(([k, v]) => {
+      if (v) params[k] = v
+    })
+    setSearchParams(params, { replace: true })
   }
 
   return (
@@ -162,13 +173,7 @@ export default function TalentPool() {
                         statusBadge[t.status] || 'bg-gray-100 text-gray-700'
                       }`}
                     >
-                      {t.status === 'available'
-                        ? '可联系'
-                        : t.status === 'contacted'
-                        ? '已联系'
-                        : t.status === 'unavailable'
-                        ? '暂不可用'
-                        : t.status || '-'}
+                      {t.status || '-'}
                     </span>
                   </div>
                 </div>

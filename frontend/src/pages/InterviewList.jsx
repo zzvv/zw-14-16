@@ -1,19 +1,21 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import { Plus, Search, Filter } from 'lucide-react'
 
 const statusOptions = [
   { value: '', label: '全部状态' },
-  { value: '待进行', label: '待进行' },
+  { value: '待面试', label: '待面试' },
   { value: '已完成', label: '已完成' },
   { value: '已取消', label: '已取消' },
+  { value: '已改期', label: '已改期' },
 ]
 
 const statusBadge = {
-  待进行: 'bg-blue-100 text-blue-700',
+  待面试: 'bg-blue-100 text-blue-700',
   已完成: 'bg-emerald-100 text-emerald-700',
   已取消: 'bg-gray-100 text-gray-700',
+  已改期: 'bg-amber-100 text-amber-700',
 }
 
 function formatDate(d) {
@@ -25,12 +27,16 @@ function formatDate(d) {
 
 export default function InterviewList() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { positions, candidates, interviews, loading, fetchInterviews } = useRecruit()
 
-  const [filters, setFilters] = useState({
-    status: '',
-    keyword: '',
+  const getInitialFilters = () => ({
+    status: searchParams.get('status') || '',
+    keyword: searchParams.get('keyword') || '',
+    upcoming: searchParams.get('upcoming') || '',
   })
+
+  const [filters, setFilters] = useState(getInitialFilters)
 
   useEffect(() => {
     fetchInterviews(filters)
@@ -40,6 +46,11 @@ export default function InterviewList() {
     const next = { ...filters, [key]: value }
     setFilters(next)
     fetchInterviews(next)
+    const params = {}
+    Object.entries(next).forEach(([k, v]) => {
+      if (v) params[k] = v
+    })
+    setSearchParams(params, { replace: true })
   }
 
   const getCandidateName = (candidateId) => {
@@ -155,7 +166,7 @@ export default function InterviewList() {
                           statusBadge[iv.status] || 'bg-gray-100 text-gray-700'
                         }`}
                       >
-                        {iv.status || '待进行'}
+                        {iv.status || '待面试'}
                       </span>
                     </td>
                   </tr>

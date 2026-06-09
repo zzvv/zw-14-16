@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import { Search, Plus, Eye, Filter } from 'lucide-react'
 
@@ -15,9 +15,9 @@ const stageOptions = [
 
 const flowStatusOptions = [
   { value: '', label: '全部状态' },
-  { value: 'active', label: '进行中' },
-  { value: 'rejected', label: '已淘汰' },
-  { value: 'hired', label: '已录用' },
+  { value: '进行中', label: '进行中' },
+  { value: '已淘汰', label: '已淘汰' },
+  { value: '已录用', label: '已录用' },
 ]
 
 const sourceOptions = [
@@ -39,22 +39,25 @@ const stageBadge = {
 }
 
 const flowStatusBadge = {
-  active: 'bg-emerald-100 text-emerald-700',
-  rejected: 'bg-rose-100 text-rose-700',
-  hired: 'bg-indigo-100 text-indigo-700',
+  进行中: 'bg-emerald-100 text-emerald-700',
+  已淘汰: 'bg-rose-100 text-rose-700',
+  已录用: 'bg-indigo-100 text-indigo-700',
 }
 
 export default function CandidateList() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { positions, candidates, loading, fetchCandidates } = useRecruit()
 
-  const [filters, setFilters] = useState({
-    positionId: '',
-    currentStage: '',
-    flowStatus: '',
-    source: '',
-    keyword: '',
+  const getInitialFilters = () => ({
+    positionId: searchParams.get('positionId') || '',
+    currentStage: searchParams.get('currentStage') || '',
+    flowStatus: searchParams.get('flowStatus') || '',
+    source: searchParams.get('source') || '',
+    keyword: searchParams.get('keyword') || '',
   })
+
+  const [filters, setFilters] = useState(getInitialFilters)
 
   useEffect(() => {
     fetchCandidates(filters)
@@ -64,6 +67,11 @@ export default function CandidateList() {
     const next = { ...filters, [key]: value }
     setFilters(next)
     fetchCandidates(next)
+    const params = {}
+    Object.entries(next).forEach(([k, v]) => {
+      if (v) params[k] = v
+    })
+    setSearchParams(params, { replace: true })
   }
 
   return (
@@ -200,13 +208,7 @@ export default function CandidateList() {
                           flowStatusBadge[c.flowStatus] || 'bg-gray-100 text-gray-700'
                         }`}
                       >
-                        {c.flowStatus === 'active'
-                          ? '进行中'
-                          : c.flowStatus === 'rejected'
-                          ? '已淘汰'
-                          : c.flowStatus === 'hired'
-                          ? '已录用'
-                          : c.flowStatus || '-'}
+                        {c.flowStatus || '-'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-600">{c.source || '-'}</td>

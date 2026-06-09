@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useRecruit } from '../context/RecruitContext'
 import {
   Search,
@@ -12,40 +12,43 @@ import {
 
 const statusOptions = [
   { value: '', label: '全部状态' },
-  { value: 'open', label: '开放' },
-  { value: 'closed', label: '已关闭' },
-  { value: 'paused', label: '暂停' },
+  { value: '已发布', label: '已发布' },
+  { value: '草稿', label: '草稿' },
+  { value: '已关闭', label: '已关闭' },
 ]
 
 const urgencyOptions = [
   { value: '', label: '全部紧急度' },
-  { value: 'high', label: '高' },
-  { value: 'medium', label: '中' },
-  { value: 'low', label: '低' },
+  { value: '非常紧急', label: '非常紧急' },
+  { value: '紧急', label: '紧急' },
+  { value: '普通', label: '普通' },
 ]
 
 const urgencyBadge = {
-  high: 'bg-red-100 text-red-700',
-  medium: 'bg-amber-100 text-amber-700',
-  low: 'bg-green-100 text-green-700',
+  非常紧急: 'bg-red-100 text-red-700',
+  紧急: 'bg-amber-100 text-amber-700',
+  普通: 'bg-green-100 text-green-700',
 }
 
 const statusBadge = {
-  open: 'bg-emerald-100 text-emerald-700',
-  closed: 'bg-gray-100 text-gray-700',
-  paused: 'bg-yellow-100 text-yellow-700',
+  已发布: 'bg-emerald-100 text-emerald-700',
+  已关闭: 'bg-gray-100 text-gray-700',
+  草稿: 'bg-yellow-100 text-yellow-700',
 }
 
 export default function PositionList() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { positions, loading, fetchPositions } = useRecruit()
 
-  const [filters, setFilters] = useState({
-    status: '',
-    department: '',
-    urgency: '',
-    keyword: '',
+  const getInitialFilters = () => ({
+    status: searchParams.get('status') || '',
+    department: searchParams.get('department') || '',
+    urgency: searchParams.get('urgency') || '',
+    keyword: searchParams.get('keyword') || '',
   })
+
+  const [filters, setFilters] = useState(getInitialFilters)
 
   useEffect(() => {
     fetchPositions(filters)
@@ -55,6 +58,11 @@ export default function PositionList() {
     const next = { ...filters, [key]: value }
     setFilters(next)
     fetchPositions(next)
+    const params = {}
+    Object.entries(next).forEach(([k, v]) => {
+      if (v) params[k] = v
+    })
+    setSearchParams(params, { replace: true })
   }
 
   const departments = Array.from(
@@ -179,13 +187,7 @@ export default function PositionList() {
                           urgencyBadge[p.urgency] || 'bg-gray-100 text-gray-700'
                         }`}
                       >
-                        {p.urgency === 'high'
-                          ? '高'
-                          : p.urgency === 'medium'
-                          ? '中'
-                          : p.urgency === 'low'
-                          ? '低'
-                          : p.urgency || '-'}
+                        {p.urgency || '-'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -194,13 +196,7 @@ export default function PositionList() {
                           statusBadge[p.status] || 'bg-gray-100 text-gray-700'
                         }`}
                       >
-                        {p.status === 'open'
-                          ? '开放'
-                          : p.status === 'closed'
-                          ? '已关闭'
-                          : p.status === 'paused'
-                          ? '暂停'
-                          : p.status || '-'}
+                        {p.status || '-'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
